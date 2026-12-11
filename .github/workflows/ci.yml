@@ -49,3 +49,34 @@ jobs:
 
       - name: Package dry-run
         run: npm pack --dry-run
+
+  smoke-local:
+    name: CLI self-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RANCHER_MCP_BASE_URL: https://rancher.example.invalid
+      RANCHER_MCP_TOKEN: token-ci:local
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24.x'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Print tools
+        run: |
+          node dist/index.js --print-tools > /tmp/tools.json
+          node -e "const t=require('/tmp/tools.json').tools; if (t.length !== 20) process.exit(1); console.log('read-only tools:', t.length)"
+
+      - name: Dry run
+        run: node dist/index.js --dry-run
