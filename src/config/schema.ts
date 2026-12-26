@@ -106,6 +106,7 @@ export interface EndpointConfig {
   label?: string;
   aliases: string[];
   baseUrl: string;
+  apiPrefix?: string;
   defaultCluster?: string;
   token: string;
   tls: TlsConfig;

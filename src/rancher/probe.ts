@@ -29,6 +29,7 @@ interface NormanCluster {
 export interface ProbeReport {
   endpoint: string;
   baseUrl: string;
+  apiPrefix: string;
   status: 'ok' | 'unauthenticated' | 'unreachable';
   serverVersion: string | null;
   user: { id: string; username: string; displayName?: string } | null;
@@ -121,11 +122,12 @@ export async function probeEndpoint(client: RancherClient, options: { cluster?: 
 
   const unauthorized = problems.some((problem) => problem.code === 'UNAUTHORIZED' || problem.code === 'FORBIDDEN');
   const reachable = serverVersion !== null || user !== null || clustersTotal > 0;
-  const status: ProbeReport['status'] = !reachable ? 'unreachable' : unauthorized && !user ? 'unauthenticated' : 'ok';
+  const status: ProbeReport['status'] = unauthorized && !user ? 'unauthenticated' : reachable ? 'ok' : 'unreachable';
 
   return {
     endpoint: client.endpoint.name,
     baseUrl: client.endpoint.baseUrl,
+    apiPrefix: await client.getApiPrefix(),
     status,
     serverVersion,
     user,

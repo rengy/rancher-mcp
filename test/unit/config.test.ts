@@ -140,4 +140,24 @@ describe('loadConfig', () => {
     expect(loaded.problems).toEqual([]);
     expect(loaded.config.defaultEndpoint).toBe('prod');
   });
+
+  it('keeps the API version exposed by the base URL', () => {
+    for (const [input, expected] of [
+      ['https://rancher.example.com/v3', { baseUrl: 'https://rancher.example.com', apiPrefix: '/v3' }],
+      ['https://rancher.example.com/v3/', { baseUrl: 'https://rancher.example.com', apiPrefix: '/v3' }],
+      ['https://rancher.example.com/v4', { baseUrl: 'https://rancher.example.com', apiPrefix: '/v4' }],
+      ['https://rancher.example.com/v5', { baseUrl: 'https://rancher.example.com', apiPrefix: '/v5' }],
+      ['https://rancher.example.com/v16', { baseUrl: 'https://rancher.example.com', apiPrefix: '/v16' }],
+      ['https://rancher.example.com/proxy/v4', { baseUrl: 'https://rancher.example.com/proxy', apiPrefix: '/v4' }],
+      ['https://rancher.example.com/v3-beta', { baseUrl: 'https://rancher.example.com/v3-beta', apiPrefix: '/v3' }],
+    ] as const) {
+      const loaded = loadConfig({}, {
+        RANCHER_MCP_BASE_URL: input,
+        RANCHER_MCP_TOKEN: 'token-abc:def',
+      } as NodeJS.ProcessEnv);
+      expect(loaded.problems).toEqual([]);
+      expect(loaded.config.endpoints[0]?.baseUrl).toBe(expected.baseUrl);
+      expect(loaded.config.endpoints[0]?.apiPrefix).toBe(expected.apiPrefix);
+    }
+  });
 });

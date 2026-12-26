@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.2
+
+### Fixed
+
+- `RANCHER_MCP_BASE_URL` 直接配置 API 端点（如 `/v3`）时，不再重复拼接成 `/v3/v3`。
+- 地址末尾的任意 `/vN` 都按该版本使用；根地址默认 `/v3`，不再通过硬编码版本列表猜测。
+
+### Added
+
+- `RANCHER_MCP_API_VERSION` 可显式覆盖 API 版本（如 `v3`、`v4`）。
+- `probe_environment` 返回实际使用的 API 版本；认证失败但端点可达时状态为 `unauthenticated`。
+
 ## 0.1.1
 
 ### Changed

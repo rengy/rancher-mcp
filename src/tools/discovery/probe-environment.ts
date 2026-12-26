@@ -32,6 +32,7 @@ export const probeEnvironmentTool: ToolDefinition = {
             : `端点 ${report.endpoint} 不可达`;
       const lines = [first];
       if (report.user) lines.push(`身份：${report.user.username || report.user.id}`);
+      lines.push(`API 版本：${report.apiPrefix}`);
       if (report.clusters.scanned < report.clusters.total) {
         lines.push(`集群统计：已扫描 ${report.clusters.scanned} 个，total=${report.clusters.total}`);
       }

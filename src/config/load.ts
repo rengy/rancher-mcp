@@ -94,6 +94,18 @@ function trimSlash(value: string): string {
   return value.trim().replace(/\/+$/, '');
 }
 
+function normalizeBaseUrl(value: string, requestedVersion?: string): { baseUrl: string; apiPrefix: string } {
+  const trimmed = trimSlash(value);
+  const match = /^(.*)\/(v\d+)$/.exec(trimmed);
+  if (match?.[1] && match[2]) {
+    return { baseUrl: trimSlash(match[1]), apiPrefix: `/${match[2]}` };
+  }
+  if (requestedVersion && /^v\d+$/.test(requestedVersion)) {
+    return { baseUrl: trimmed, apiPrefix: `/${requestedVersion}` };
+  }
+  return { baseUrl: trimmed, apiPrefix: '/v3' };
+}
+
 function nonEmpty(value: string | undefined): string | undefined {
   const trimmed = value?.trim();
   return trimmed ? trimmed : undefined;
@@ -310,6 +322,13 @@ export function loadConfig(cli: CliOverrides = {}, env: NodeJS.ProcessEnv = proc
     cli.concurrency ??
     parseInteger(env.RANCHER_MCP_CONCURRENCY, 'RANCHER_MCP_CONCURRENCY', 1, 16, problems) ??
     DEFAULTS.concurrency;
+  const requestedApiVersion = nonEmpty(env.RANCHER_MCP_API_VERSION)?.toLowerCase();
+  if (requestedApiVersion && !/^v\d+$/.test(requestedApiVersion)) {
+    problems.push({
+      code: 'CONFIG_ERROR',
+      message: `RANCHER_MCP_API_VERSION 需要形如 v3 / v4 / v5，收到：${requestedApiVersion}`,
+    });
+  }
 
   const endpoints: EndpointConfig[] = [];
   for (const draft of drafts.values()) {
@@ -362,11 +381,13 @@ export function loadConfig(cli: CliOverrides = {}, env: NodeJS.ProcessEnv = proc
           .filter((alias) => alias && alias.toLowerCase() !== draft.name.toLowerCase()),
       ),
     ];
+    const normalizedBase = normalizeBaseUrl(draft.baseUrl, requestedApiVersion);
     endpoints.push({
       name: draft.name,
       ...(draft.label ? { label: draft.label } : {}),
       aliases,
-      baseUrl: trimSlash(draft.baseUrl),
+      baseUrl: normalizedBase.baseUrl,
+      apiPrefix: normalizedBase.apiPrefix,
       ...(draft.defaultCluster ? { defaultCluster: draft.defaultCluster } : {}),
       token: resolved.token ?? '',
       tls: {

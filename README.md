@@ -72,8 +72,11 @@ rancher-mcp --transport http --port 8973 --auth-token-env RANCHER_MCP_HTTP_TOKEN
 | `RANCHER_MCP_TOKEN` | API 令牌 |
 | `RANCHER_MCP_DEFAULT_CLUSTER` | 默认集群名或 id |
 | `RANCHER_MCP_MODE` | `read-only`（默认）或 `standard` |
+| `RANCHER_MCP_API_VERSION` | 可选，显式指定 API 版本（如 `v3`、`v4`）；根地址默认 `v3` |
 | `RANCHER_MCP_TRANSPORT` | `stdio`（默认）或 `http` |
 | `RANCHER_MCP_CONFIG` | 可选 JSON 配置文件路径 |
+
+`RANCHER_MCP_BASE_URL` 可以填 Rancher 根地址，也可以直接填 API 端点（例如 `https://rancher.example.com/v3` 或 `/v4`）。地址末尾带 `/vN` 时按该版本使用；根地址默认 `v3`，不会重复拼接；其它版本用 `RANCHER_MCP_API_VERSION` 显式指定。
 
 多端点：
 

@@ -239,6 +239,7 @@ rancher-mcp/
 | `RANCHER_MCP_DEFAULT_CLUSTER` | 空 | 默认集群（id 或 name），省略时工具必须显式传 `cluster` |
 | `RANCHER_MCP_TRANSPORT` | `stdio` | `stdio` / `http` |
 | `RANCHER_MCP_MODE` | `read-only` | `read-only` / `standard` |
+| `RANCHER_MCP_API_VERSION` | — | 显式 API 版本（`v3` / `v4` / `v5`…）；地址带版本时以地址为准，根地址默认 `v3` |
 | `RANCHER_MCP_TOOLSETS` | 全部只读 | 逗号分隔 |
 | `RANCHER_MCP_TIMEOUT_MS` | `30000` | 单请求超时（5 000–120 000） |
 | `RANCHER_MCP_CONCURRENCY` | `6` | 每集群并发（1–16） |

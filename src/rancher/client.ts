@@ -62,6 +62,10 @@ export class RancherClient {
     return this.send<T>(path, { timeoutMs }, 'json', 'PATCH', body);
   }
 
+  async getApiPrefix(): Promise<string> {
+    return this.endpoint.apiPrefix ?? '/v3';
+  }
+
   private async send<T>(
     path: string,
     options: { query?: Record<string, string | number | boolean | undefined>; timeoutMs?: number },
@@ -69,9 +73,11 @@ export class RancherClient {
     method: 'GET' | 'PATCH' = 'GET',
     body?: unknown,
   ): Promise<RequestResult<T>> {
-    const separator = path.includes('?') ? '&' : '?';
+    const apiPrefix = await this.getApiPrefix();
+    const requestPath = apiPrefix === '/v3' ? path : path.replace(/^\/v3(?=\/|$)/, apiPrefix);
+    const separator = requestPath.includes('?') ? '&' : '?';
     const query = queryString(options.query).replace(/^\?/, '');
-    const url = `${this.endpoint.baseUrl}${path}${query ? `${separator}${query}` : ''}`;
+    const url = `${this.endpoint.baseUrl}${requestPath}${query ? `${separator}${query}` : ''}`;
     const timeoutMs = options.timeoutMs ?? this.endpoint.timeoutMs;
     const startedAt = Date.now();
     try {
